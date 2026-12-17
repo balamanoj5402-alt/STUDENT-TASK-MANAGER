@@ -1,8 +1,30 @@
 print("STUDENT TASK MANAGER")
 print("--------------------")
 
-print("1. My Tasks")
-print("2. Add New Task")
-print("3. Completed Tasks")
-print("4. Pending Tasks")
-print("5. Exit")
+while True:
+    print("\n1. My Tasks")
+    print("2. Add New Task")
+    print("3. Completed Tasks")
+    print("4. Pending Tasks")
+    print("5. Exit")
+
+    choice = input("Enter your choice: ")
+
+    if choice == "1":
+        print("My Tasks")
+
+    elif choice == "2":
+        print("Add New Task")
+
+    elif choice == "3":
+        print("Completed Tasks")
+
+    elif choice == "4":
+        print("Pending Tasks")
+
+    elif choice == "5":
+        print("Thank you!")
+        break
+
+    else:
+        print("Invalid choice")
