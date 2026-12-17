@@ -1,3 +1,4 @@
+
 print("STUDENT TASK MANAGER")
 print("--------------------")
 
@@ -14,7 +15,8 @@ while True:
         print("My Tasks")
 
     elif choice == "2":
-        print("Add New Task")
+        task = input("Enter task name: ")
+        print("Task added successfully:", task)
 
     elif choice == "3":
         print("Completed Tasks")
