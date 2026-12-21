@@ -1,87 +1,81 @@
+import streamlit as st
+from task_operations import add_task, edit_task, complete_task, delete_task
 
-print("STUDENT TASK MANAGER")
-print("--------------------")
+st.set_page_config(
+    page_title="Student Task Manager",
+    page_icon="📚",
+    layout="wide"
+)
 
-tasks = []
-completed_tasks = []
+if "tasks" not in st.session_state:
+    st.session_state.tasks = []
 
-while True:
-    print("\n1. My Tasks")
-    print("2. Add New Task")
-    print("3. Completed Tasks")
-    print("4. Pending Tasks")
-    print("5. Mark Task as Completed")
-    print("6. Delete Task")
-    print("7. Exit")
+st.title("📚 Student Task Manager")
+st.write("Manage your daily tasks easily!")
+st.divider()
 
-    choice = input("Enter your choice: ")
+# Add Task
+st.subheader("➕ Add New Task")
 
-    if choice == "1":
-        print("\nMy Tasks")
-        for task in tasks:
-            print("-", task, "(Pending)")
-        for task in completed_tasks:
-            print("-", task, "(Completed)")
-        if not tasks and not completed_tasks:
-            print("No tasks available")
+new_task = st.text_input("Enter your task", key="new_task")
 
-    elif choice == "2":
-        task = input("Enter task name: ")
-        tasks.append(task)
-        print("Task added successfully!")
-
-    elif choice == "3":
-        print("\nCompleted Tasks")
-        for task in completed_tasks:
-            print("-", task)
-        if not completed_tasks:
-            print("No completed tasks")
-
-    elif choice == "4":
-        print("\nPending Tasks")
-        for task in tasks:
-            print("-", task)
-        if not tasks:
-            print("No pending tasks")
-
-    elif choice == "5":
-        if not tasks:
-            print("No pending tasks to complete")
-        else:
-            for i, task in enumerate(tasks, start=1):
-                print(i, ".", task)
-
-            number = int(input("Enter task number to complete: "))
-
-            if 1 <= number <= len(tasks):
-                completed = tasks.pop(number - 1)
-                completed_tasks.append(completed)
-                print("Task marked as completed!")
-            else:
-                print("Invalid task number")
-
-    elif choice == "6":
-        if not tasks:
-            print("No pending tasks to delete")
-        else:
-            for i, task in enumerate(tasks, start=1):
-                print(i, ".", task)
-
-            number = int(input("Enter task number to delete: "))
-
-            if 1 <= number <= len(tasks):
-                deleted = tasks.pop(number - 1)
-                print("Task deleted:", deleted)
-            else:
-                print("Invalid task number")
-
-    elif choice == "7":
-        print("Thank you!")
-        break
-
+if st.button("Add Task"):
+    if new_task.strip():
+        add_task(st.session_state.tasks, new_task.strip())
+        st.success("Task added successfully!")
+        st.rerun()
     else:
-        print("Invalid choice")
+        st.warning("Please enter a task.")
 
+st.divider()
 
+col1, col2 = st.columns(2)
 
-            
+# Pending Tasks
+with col1:
+    st.subheader("📝 Pending Tasks")
+
+    pending = [t for t in st.session_state.tasks if not t["completed"]]
+
+    if pending:
+        for task in pending:
+            st.write(f'{task["id"]}. {task["title"]}')
+
+            new_title = st.text_input(
+                "Edit task",
+                value=task["title"],
+                key=f'edit_{task["id"]}'
+            )
+
+            if st.button("Save Edit", key=f'save_{task["id"]}'):
+                edit_task(
+                    st.session_state.tasks,
+                    task["id"],
+                    new_title
+                )
+                st.success("Task updated!")
+                st.rerun()
+
+            if st.button("Complete", key=f'complete_{task["id"]}'):
+                complete_task(st.session_state.tasks, task["id"])
+                st.success("Task completed!")
+                st.rerun()
+
+            if st.button("Delete", key=f'delete_{task["id"]}'):
+                delete_task(st.session_state.tasks, task["id"])
+                st.success("Task deleted!")
+                st.rerun()
+    else:
+        st.info("No pending tasks")
+
+# Completed Tasks
+with col2:
+    st.subheader("✅ Completed Tasks")
+
+    completed = [t for t in st.session_state.tasks if t["completed"]]
+
+    if completed:
+        for task in completed:
+            st.write("✔️", task["title"])
+    else:
+        st.info("No completed tasks")

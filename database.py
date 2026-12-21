@@ -63,3 +63,15 @@ def delete_task(task_id):
 if __name__ == "__main__":
     create_database()
     print("Database created successfully!")
+
+def update_task(task_id, title, description, status):
+    conn = sqlite3.connect("tasks.db")
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "UPDATE tasks SET title=?, description=?, status=? WHERE id=?",
+        (title, description, status, task_id)
+    )
+
+    conn.commit()
+    conn.close()
